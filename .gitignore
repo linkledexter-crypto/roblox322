@@ -1,0 +1,16 @@
+# Rojo build artifacts
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Rojo / aftman / foreman
+.rojo/
+build/
+sourcemap.json
