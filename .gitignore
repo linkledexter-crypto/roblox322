@@ -1,0 +1,17 @@
+# Built Roblox places — this project is code-only on purpose.
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Local Rojo caches / installer artifacts
+.rojo-cache/
+.rojo/
+bin/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
