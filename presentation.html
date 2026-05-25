@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Облік укладених договорів страхування автомобілів</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f4f6fa;
+    --bg-card: #ffffff;
+    --primary: #1d3557;
+    --primary-light: #2a4d7a;
+    --accent: #2563eb;
+    --accent-soft: #e3ecfb;
+    --text: #1f2937;
+    --text-muted: #4b5563;
+    --border: #d8dee9;
+    --border-soft: #e7ebf2;
+    --shadow: 0 4px 18px rgba(29, 53, 87, 0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: #2c3344;
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .stage {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .slide {
+    width: 1280px;
+    height: 720px;
+    max-width: 100%;
+    max-height: 100%;
+    background: var(--bg);
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    padding: 56px 72px 56px 72px;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Decorative left bar */
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 8px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--primary) 0%, var(--accent) 100%);
+  }
+
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid var(--border-soft);
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+  }
+
+  .slide-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.2px;
+  }
+
+  .slide-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .slide-footer {
+    position: absolute;
+    bottom: 18px;
+    left: 72px;
+    right: 72px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #94a0b3;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Title slide ---------- */
+  .title-slide {
+    padding: 0;
+    display: none;
+    flex-direction: column;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(37,99,235,0.08), transparent 55%),
+      radial-gradient(circle at 10% 90%, rgba(29,53,87,0.06), transparent 55%),
+      var(--bg);
+  }
+  .title-slide.active { display: flex; }
+  .title-slide::before { width: 12px; }
+
+  .title-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 80px;
+  }
+
+  .uni-block {
+    text-align: center;
+  }
+  .uni-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .uni-sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .topic-block {
+    text-align: center;
+    margin: 18px 0;
+  }
+  .topic-label {
+    font-size: 14px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  .topic-title {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--primary);
+    padding: 0 40px;
+    position: relative;
+  }
+  .topic-title::after {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 3px;
+    margin: 18px auto 0;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .authors-block {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+  }
+  .author-col {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .author-col h4 {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .author-col p {
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .author-col .name {
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .footer-place {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  /* ---------- Lists ---------- */
+  .lead {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+
+  ul.task-list, ul.bullets {
+    list-style: none;
+    padding-left: 6px;
+  }
+  ul.task-list li, ul.bullets li {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text);
+    padding-left: 22px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  ul.task-list li::before, ul.bullets li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 10px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: var(--bg-card);
+  }
+  table th, table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  table th {
+    background: var(--accent-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  table tr:nth-child(even) td { background: #fafbfd; }
+
+  .table-wrap {
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .table-wrap table { border: none; }
+  .table-wrap th, .table-wrap td { border-left: none; border-right: none; }
+  .table-wrap th:first-child, .table-wrap td:first-child { border-left: none; padding-left: 14px; }
+  .table-wrap th:last-child, .table-wrap td:last-child { padding-right: 14px; }
+
+  .conclusion-note {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--primary);
+    line-height: 1.5;
+  }
+
+  /* ---------- Glossary grid ---------- */
+  .glossary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .glossary-grid .item {
+    border: 1px solid var(--border-soft);
+    background: var(--bg-soft);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .glossary-grid .item b {
+    color: var(--primary);
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+
+  /* ---------- Image slides ---------- */
+  .img-slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .img-frame {
+    flex: 1;
+    width: 100%;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .img-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .img-placeholder {
+    color: #9aa4b6;
+    font-size: 14px;
+    text-align: center;
+    padding: 24px;
+  }
+  .img-placeholder code {
+    background: #eef1f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--primary);
+    font-size: 13px;
+  }
+
+  .img-caption {
+    font-size: 14px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.5;
+    max-width: 95%;
+  }
+
+  /* ---------- Mockup slides ---------- */
+  .mock-slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mock-frame {
+    flex: 1;
+    border-radius: 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    min-height: 0;
+  }
+  .mock-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .mock-caption {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ---------- Final slide ---------- */
+  .final-slide {
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(37,99,235,0.07), transparent 60%),
+      var(--bg);
+  }
+  .final-slide .final-text {
+    text-align: center;
+  }
+  .final-slide .final-text h1 {
+    font-size: 64px;
+    color: var(--primary);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .final-slide .final-text p {
+    font-size: 18px;
+    color: var(--text-muted);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+  .final-slide::after {
+    content: "";
+    display: block;
+    width: 160px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 3px;
+    margin-top: 26px;
+  }
+
+  /* ---------- Conclusion ---------- */
+  .conclusion-text p {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 14px;
+    text-align: justify;
+  }
+
+  .interface-text p {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 12px;
+    text-align: justify;
+  }
+
+  /* ---------- Navigation ---------- */
+  .nav {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.92);
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    z-index: 100;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .nav button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav button:hover { background: var(--accent); }
+  .nav .counter {
+    min-width: 60px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  @media print {
+    body { background: #fff; overflow: visible; }
+    .stage { display: block; padding: 0; width: 100%; height: auto; }
+    .slide { display: flex !important; page-break-after: always; box-shadow: none; border-radius: 0; margin: 0 auto; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+<!-- =================== SLIDE 1 — TITLE =================== -->
+<section class="slide title-slide active" data-slide="1">
+  <div class="title-inner">
+    <div class="uni-block">
+      <div class="uni-name">Харківський національний економічний університет ім. С. Кузнеця</div>
+      <div class="uni-sub">Навчально-науковий інститут інформаційних технологій</div>
+      <div class="uni-sub">Кафедра інформаційних систем</div>
+    </div>
+
+    <div class="topic-block">
+      <div class="topic-label">Тема курсового проєкту</div>
+      <div class="topic-title">Облік укладених договорів страхування автомобілів</div>
+    </div>
+
+    <div class="authors-block">
+      <div class="author-col">
+        <h4>Виконали студенти 3 курсу</h4>
+        <p>групи 6.04.122.010.23.2</p>
+        <p class="name">Богдан МАСЛЄНІКОВ</p>
+        <p class="name">Тимур ПЕТРОВ</p>
+      </div>
+      <div class="author-col" style="text-align: right;">
+        <h4>Керівник проєкту</h4>
+        <p>к.т.н., доцент</p>
+        <p class="name">Ім'я ПРІЗВИЩЕ</p>
+      </div>
+    </div>
+
+    <div class="footer-place">Харків, 2026</div>
+  </div>
+</section>
+
+<!-- =================== SLIDE 2 — GOAL & TASKS =================== -->
+<section class="slide" data-slide="2">
+  <div class="slide-header">
+    <div class="slide-title">Мета та завдання курсового проєкту</div>
+    <div class="slide-meta">Слайд 2 / 22</div>
+  </div>
+  <div class="slide-body">
+    <p class="lead">
+      <b>Метою</b> курсового проєкту є проєктування мокапу інформаційної системи
+      для обліку укладених договорів страхування автомобілів.
+    </p>
+    <p style="font-size:15px; color: var(--primary); font-weight:600; margin-bottom:10px;">Завдання:</p>
+    <ul class="task-list">
+      <li>проаналізувати предметну область;</li>
+      <li>розглянути програмні продукти-аналоги;</li>
+      <li>визначити основні вимоги до майбутньої системи;</li>
+      <li>розробити модель варіантів використання;</li>
+      <li>описати вхідні та вихідні документи;</li>
+      <li>спроєктувати логічну та фізичну модель бази даних;</li>
+      <li>створити макети інтерфейсу користувача.</li>
+    </ul>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 3 — ANALOGUES =================== -->
+<section class="slide" data-slide="3">
+  <div class="slide-header">
+    <div class="slide-title">Програмні продукти-аналоги</div>
+    <div class="slide-meta">Слайд 3 / 22</div>
+  </div>
+  <div class="slide-body">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">Продукт</th>
+            <th style="width:14%">Розробник</th>
+            <th style="width:13%">Тип платформи</th>
+            <th style="width:23%">Основна функціональність</th>
+            <th style="width:16%">Переваги</th>
+            <th style="width:16%">Недоліки</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Guidewire PolicyCenter / InsuranceNow</b></td>
+            <td>Guidewire Software</td>
+            <td>Хмарна / on-premise</td>
+            <td>Управління повним життєвим циклом страхових полісів P&amp;C</td>
+            <td>Глибока галузева функціональність, інтеграції</td>
+            <td>Висока вартість, складність впровадження</td>
+          </tr>
+          <tr>
+            <td><b>Duck Creek Policy</b></td>
+            <td>Duck Creek Technologies</td>
+            <td>SaaS-платформа</td>
+            <td>Конфігурування продуктів, андеррайтинг, поліси</td>
+            <td>Гнучкість конфігурації, low-code</td>
+            <td>Потребує спеціалістів, ліцензії дорогі</td>
+          </tr>
+          <tr>
+            <td><b>Majesco Policy for P&amp;C</b></td>
+            <td>Majesco</td>
+            <td>Хмарна (Cloud-native)</td>
+            <td>Облік полісів, тарифікація, кліємнт-сервіс</td>
+            <td>Сучасна архітектура, API-first</td>
+            <td>Орієнтація на корпоративний сегмент</td>
+          </tr>
+          <tr>
+            <td><b>Sapiens PolicyMaster / PolicyPro</b></td>
+            <td>Sapiens International</td>
+            <td>Модульна, web</td>
+            <td>Управління полісами, документами, звітністю</td>
+            <td>Модульність, підтримка кількох ліній бізнесу</td>
+            <td>Складне налаштування, надлишкова функціональність</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="conclusion-note">
+      <b>Висновок:</b> більшість аналогів є складними корпоративними рішеннями, тому для навчального проєкту
+      доцільно спроєктувати простіший мокап, орієнтований на базові потреби страхової компанії.
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 4 — GLOSSARY =================== -->
+<section class="slide" data-slide="4">
+  <div class="slide-header">
+    <div class="slide-title">Глосарій проєкту</div>
+    <div class="slide-meta">Слайд 4 / 22</div>
+  </div>
+  <div class="slide-body">
+    <div class="glossary-grid">
+      <div class="item"><b>Страхова компанія</b>Організація, що надає страхові послуги клієнтам.</div>
+      <div class="item"><b>Клієнт / страхувальник</b>Особа, яка укладає договір страхування.</div>
+      <div class="item"><b>Страхова послуга</b>Тип страхового продукту з умовами та тарифом.</div>
+      <div class="item"><b>Транспортний засіб</b>Об’єкт страхування з технічними даними.</div>
+      <div class="item"><b>Договір страхування</b>Документ, що регулює відносини між сторонами.</div>
+      <div class="item"><b>Страховий платіж</b>Грошовий внесок клієнта згідно з договором.</div>
+      <div class="item"><b>Статус договору</b>Стан договору: чинний, припинений, прострочений.</div>
+      <div class="item"><b>Менеджер страхової компанії</b>Працівник, що оформлює та супроводжує договори.</div>
+      <div class="item"><b>Анкета клієнта</b>Документ з персональними даними клієнта.</div>
+      <div class="item"><b>Дані про транспортний засіб</b>Інформація про авто (VIN, марка, рік тощо).</div>
+      <div class="item"><b>Інформація про обрану послугу</b>Опис обраного страхового продукту.</div>
+      <div class="item"><b>Заява клієнта</b>Документ-запит на оформлення договору.</div>
+      <div class="item"><b>Журнал менеджера</b>Реєстр операцій менеджера у системі.</div>
+      <div class="item"><b>Звіт про договори страхування</b>Аналітичний документ за період.</div>
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 5 — DOCUMENTS =================== -->
+<section class="slide" data-slide="5">
+  <div class="slide-header">
+    <div class="slide-title">Вхідні та вихідні документи</div>
+    <div class="slide-meta">Слайд 5 / 22</div>
+  </div>
+  <div class="slide-body">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:8%">Код</th>
+            <th style="width:46%">Назва документа</th>
+            <th style="width:18%">Тип</th>
+            <th style="width:28%">Форма представлення</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>Д01</b></td><td>Анкета клієнта</td><td>Вхідний</td><td>Електронний / паперовий</td></tr>
+          <tr><td><b>Д02</b></td><td>Дані про транспортний засіб</td><td>Вхідний</td><td>Електронний / паперовий</td></tr>
+          <tr><td><b>Д03</b></td><td>Довідник страхових послуг</td><td>Вхідний</td><td>Електронний</td></tr>
+          <tr><td><b>Д04</b></td><td>Заява клієнта на оформлення договору страхування</td><td>Вхідний</td><td>Електронний / паперовий</td></tr>
+          <tr><td><b>Д05</b></td><td>Договір страхування автомобіля</td><td>Вихідний</td><td>Електронний / паперовий</td></tr>
+          <tr><td><b>Д06</b></td><td>Журнал договорів страхування</td><td>Вихідний</td><td>Електронний</td></tr>
+          <tr><td><b>Д07</b></td><td>Звіт про укладені договори за період</td><td>Вихідний</td><td>Електронний</td></tr>
+          <tr><td><b>Д08</b></td><td>Звіт по клієнту</td><td>Вихідний</td><td>Електронний</td></tr>
+          <tr><td><b>Д09</b></td><td>Звіт по страховій послузі</td><td>Вихідний</td><td>Електронний</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 6 — USE CASE DIAGRAM =================== -->
+<section class="slide" data-slide="6">
+  <div class="slide-header">
+    <div class="slide-title">Діаграма варіантів використання</div>
+    <div class="slide-meta">Слайд 6 / 22</div>
+  </div>
+  <div class="slide-body img-slide-body">
+    <div class="img-frame">
+      <img src="Діаграма варіантів використання.png" alt="Діаграма варіантів використання"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть файл <code>Діаграма варіантів використання.png</code> поруч із цією презентацією.</div>';">
+    </div>
+    <div class="img-caption">
+      Діаграма відображає взаємодію менеджера страхової компанії з основними функціями майбутньої системи:
+      авторизацією, веденням довідників, формуванням договору страхування, розрахунком платежу,
+      створенням документа договору та формуванням звітів.
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 7 — LOGICAL DB MODEL =================== -->
+<section class="slide" data-slide="7">
+  <div class="slide-header">
+    <div class="slide-title">Логічна модель бази даних</div>
+    <div class="slide-meta">Слайд 7 / 22</div>
+  </div>
+  <div class="slide-body img-slide-body">
+    <div class="img-frame">
+      <img src="Accounting_of_Concluded_Car_Insurance_Contracts2.jpg" alt="Логічна модель бази даних"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть файл <code>Accounting_of_Concluded_Car_Insurance_Contracts2.jpg</code> поруч із цією презентацією.</div>';">
+    </div>
+    <div class="img-caption">
+      Логічна модель відображає основні сутності предметної області та зв’язки між ними.
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 8 — PHYSICAL DB MODEL =================== -->
+<section class="slide" data-slide="8">
+  <div class="slide-header">
+    <div class="slide-title">Фізична модель бази даних</div>
+    <div class="slide-meta">Слайд 8 / 22</div>
+  </div>
+  <div class="slide-body img-slide-body">
+    <div class="img-frame">
+      <img src="Accounting_of_Concluded_Car_Insurance_Contracts.jpg" alt="Фізична модель бази даних"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть файл <code>Accounting_of_Concluded_Car_Insurance_Contracts.jpg</code> поруч із цією презентацією.</div>';">
+    </div>
+    <div class="img-caption">
+      Фізична модель деталізує структуру таблиць, атрибути та зв’язки для подальшої можливої реалізації.
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 9 — INTERFACE INTRO =================== -->
+<section class="slide" data-slide="9">
+  <div class="slide-header">
+    <div class="slide-title">Інтерфейс застосунку</div>
+    <div class="slide-meta">Слайд 9 / 22</div>
+  </div>
+  <div class="slide-body interface-text">
+    <p>
+      Інтерфейс користувача є важливою складовою мокапу, оскільки саме через нього менеджер
+      страхової компанії взаємодіє з проєктованою системою обліку договорів страхування автомобілів.
+    </p>
+    <p>
+      Під час проєктування враховано роботу з клієнтами, транспортними засобами, страховими
+      послугами, заявами, договорами, платежами, журналом договорів і звітністю.
+    </p>
+    <p>
+      Макети виконані в єдиному стилі: світлий фон, бічне меню, інформаційні картки, таблиці,
+      фільтри, статуси, графіки та кнопки дій.
+    </p>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDES 10–20 — MOCKUPS =================== -->
+<!-- 10 -->
+<section class="slide" data-slide="10">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка авторизації користувача</div>
+    <div class="slide-meta">Слайд 10 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_10_login.png" alt="Макет сторінки авторизації"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_10_login.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Екран входу менеджера в систему: поля вводу, валідація та кнопка авторизації.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-slide="11">
+  <div class="slide-header">
+    <div class="slide-title">Головна панель керування системи</div>
+    <div class="slide-meta">Слайд 11 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_11_dashboard.png" alt="Головна панель"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_11_dashboard.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Зведена панель з основними показниками: договори, платежі, активність та графіки.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-slide="12">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка управління клієнтами</div>
+    <div class="slide-meta">Слайд 12 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_12_clients.png" alt="Управління клієнтами"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_12_clients.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Список клієнтів, фільтри, пошук, додавання та редагування інформації страхувальника.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-slide="13">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка управління транспортними засобами</div>
+    <div class="slide-meta">Слайд 13 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_13_vehicles.png" alt="Управління транспортними засобами"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_13_vehicles.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Реєстр транспортних засобів: марка, модель, VIN, рік випуску та зв’язок із клієнтом.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-slide="14">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка управління страховими послугами</div>
+    <div class="slide-meta">Слайд 14 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_14_services.png" alt="Управління страховими послугами"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_14_services.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Довідник страхових послуг: типи покриття, тарифи, умови та статус активності.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-slide="15">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка управління заявами</div>
+    <div class="slide-meta">Слайд 15 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_15_applications.png" alt="Управління заявами"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_15_applications.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Перелік заяв клієнтів на оформлення договорів зі статусами обробки.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-slide="16">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка управління договорами страхування</div>
+    <div class="slide-meta">Слайд 16 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_16_contracts.png" alt="Управління договорами"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_16_contracts.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Реєстр укладених договорів: номер, клієнт, авто, послуга, період дії та статус.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-slide="17">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка контролю платежів</div>
+    <div class="slide-meta">Слайд 17 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_17_payments.png" alt="Контроль платежів"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_17_payments.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Облік страхових платежів: суми, дати, статуси оплат та зв’язок із договорами.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-slide="18">
+  <div class="slide-header">
+    <div class="slide-title">Журнал договорів страхування</div>
+    <div class="slide-meta">Слайд 18 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_18_journal.png" alt="Журнал договорів"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_18_journal.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Хронологічний журнал укладених і змінених договорів з можливістю фільтрації.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-slide="19">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка формування звітів</div>
+    <div class="slide-meta">Слайд 19 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_19_reports.png" alt="Формування звітів"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_19_reports.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Генерація звітів за період, по клієнтах, послугах та договорах із вивантаженням.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-slide="20">
+  <div class="slide-header">
+    <div class="slide-title">Сторінка налаштувань системи</div>
+    <div class="slide-meta">Слайд 20 / 22</div>
+  </div>
+  <div class="slide-body mock-slide-body">
+    <div class="mock-frame">
+      <img src="mockup_20_settings.png" alt="Налаштування системи"
+           onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'img-placeholder\'>Розмістіть макет <code>mockup_20_settings.png</code> поруч із презентацією.</div>';">
+    </div>
+    <div class="mock-caption">Параметри облікового запису, права доступу, налаштування довідників та інтерфейсу.</div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 21 — CONCLUSIONS =================== -->
+<section class="slide" data-slide="21">
+  <div class="slide-header">
+    <div class="slide-title">Висновки</div>
+    <div class="slide-meta">Слайд 21 / 22</div>
+  </div>
+  <div class="slide-body conclusion-text">
+    <p>
+      У межах курсового проєкту було проаналізовано предметну область обліку договорів страхування
+      автомобілів, розглянуто програмні продукти-аналоги, сформовано глосарій, визначено вхідні
+      та вихідні документи, побудовано модель варіантів використання, логічну та фізичну модель
+      бази даних.
+    </p>
+    <p>
+      Також було створено мокап інтерфейсу майбутньої інформаційної системи, який демонструє
+      основні екрани та сценарії роботи менеджера страхової компанії.
+    </p>
+    <div class="conclusion-note" style="margin-top: 18px;">
+      Результат проєкту — концептуальний прототип, що може бути основою для подальшої програмної реалізації системи.
+    </div>
+  </div>
+  <div class="slide-footer"><span>Облік договорів страхування автомобілів</span><span>ХНЕУ ім. С. Кузнеця · 2026</span></div>
+</section>
+
+<!-- =================== SLIDE 22 — THANKS =================== -->
+<section class="slide final-slide" data-slide="22">
+  <div class="final-text">
+    <h1>Дякую за увагу!</h1>
+    <p>Готові відповісти на ваші запитання</p>
+  </div>
+</section>
+
+</div>
+
+<!-- =================== NAVIGATION =================== -->
+<div class="nav">
+  <button id="prevBtn">‹ Назад</button>
+  <div class="counter"><span id="curSlide">1</span> / <span id="totalSlides">22</span></div>
+  <button id="nextBtn">Далі ›</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  document.getElementById('totalSlides').textContent = total;
+
+  function show(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= total) idx = total - 1;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    document.getElementById('curSlide').textContent = idx + 1;
+    current = idx;
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => show(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => show(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(current + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(current - 1); e.preventDefault(); }
+    else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(total - 1); }
+  });
+</script>
+
+</body>
+</html>
