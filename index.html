@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Облік укладених договорів страхування автомобілів</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --slide-bg: #ffffff;
+    --primary: #1e3a5f;
+    --accent: #2e5a8a;
+    --accent-light: #5b8ac0;
+    --text: #1f2933;
+    --muted: #5b6470;
+    --border: #d8dde5;
+    --table-stripe: #f1f4f8;
+    --shadow: 0 8px 30px rgba(20, 40, 80, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    font-family: "Helvetica Neue", "Segoe UI", "PT Sans", "Arial", sans-serif;
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    background: var(--slide-bg);
+    box-shadow: var(--shadow);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 60px 70px 50px 70px;
+  }
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--accent-light));
+  }
+  .slide-number {
+    position: absolute;
+    bottom: 22px;
+    right: 30px;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+  .slide-footer {
+    position: absolute;
+    bottom: 22px;
+    left: 30px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  h1.slide-title {
+    color: var(--primary);
+    font-size: 34px;
+    font-weight: 600;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--accent-light);
+    letter-spacing: -0.2px;
+  }
+  h2 {
+    color: var(--accent);
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  p, li {
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  ul { list-style: none; padding-left: 0; }
+  ul li {
+    padding-left: 22px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  ul li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 11px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* TITLE SLIDE */
+  .title-slide {
+    align-items: center;
+    text-align: center;
+    justify-content: space-between;
+    padding: 70px 80px 70px 80px;
+  }
+  .title-slide .uni {
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .title-slide .inst {
+    color: var(--accent);
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .title-slide .dep {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .title-slide .topic-label {
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .title-slide .topic {
+    color: var(--primary);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.3;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 30px;
+    border-top: 3px solid var(--accent-light);
+    border-bottom: 3px solid var(--accent-light);
+  }
+  .title-slide .meta {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .title-slide .meta .col { max-width: 45%; }
+  .title-slide .meta .label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .title-slide .meta .name {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .title-slide .city {
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  /* TABLES */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    margin-top: 4px;
+  }
+  thead th {
+    background: var(--primary);
+    color: #fff;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  tbody td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+    font-size: 14px;
+  }
+  tbody tr:nth-child(even) td { background: var(--table-stripe); }
+  tbody tr:hover td { background: #eaf0f7; }
+
+  /* TWO-COLUMN GLOSSARY */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 30px;
+    margin-top: 6px;
+  }
+  .term {
+    font-size: 14.5px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent-light);
+    background: var(--table-stripe);
+    border-radius: 0 4px 4px 0;
+  }
+  .term b { color: var(--primary); }
+
+  /* GOAL/TASKS */
+  .goal-box {
+    background: var(--table-stripe);
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 17px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* IMAGE SLIDES */
+  .image-slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .image-frame {
+    width: 100%;
+    max-height: 480px;
+    flex: 1;
+    background: #f0f3f8;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .image-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .image-frame .placeholder {
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+    padding: 20px;
+  }
+  .image-frame .placeholder b { color: var(--accent); display: block; margin-bottom: 6px; font-size: 16px; }
+  .caption {
+    font-size: 16px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 90%;
+    line-height: 1.5;
+  }
+
+  /* FINAL SLIDE */
+  .final-slide {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .final-slide .thanks {
+    font-size: 64px;
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+  .final-slide .deco {
+    width: 120px;
+    height: 4px;
+    background: var(--accent-light);
+    margin: 28px auto;
+    border-radius: 4px;
+  }
+  .final-slide .sub {
+    font-size: 20px;
+    color: var(--muted);
+  }
+
+  /* CONCLUSION */
+  .conclusion p { font-size: 19px; margin-bottom: 18px; text-align: justify; }
+
+  /* INTERFACE SLIDE */
+  .interface-intro p { font-size: 19px; margin-bottom: 16px; text-align: justify; }
+
+  /* COMPARISON TABLE smaller font */
+  .compact-table td, .compact-table th { font-size: 13px; padding: 7px 9px; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: TITLE -->
+<section class="slide title-slide">
+  <div>
+    <div class="uni">Харківський національний економічний університет ім. С. Кузнеця</div>
+    <div class="inst">Навчально-науковий інститут інформаційних технологій</div>
+    <div class="dep">Кафедра інформаційних систем</div>
+  </div>
+
+  <div>
+    <div class="topic-label">Тема курсового проєкту</div>
+    <div class="topic">«Облік укладених договорів страхування автомобілів»</div>
+  </div>
+
+  <div class="meta">
+    <div class="col">
+      <div class="label">Виконали студенти 3 курсу, групи 6.04.122.010.23.2</div>
+      <div class="name">Богдан МАСЛЄНІКОВ</div>
+      <div class="name">Тимур ПЕТРОВ</div>
+    </div>
+    <div class="col" style="text-align: right;">
+      <div class="label">Керівник проєкту</div>
+      <div class="name">к.т.н., доцент</div>
+      <div class="name">Ім'я ПРІЗВИЩЕ</div>
+    </div>
+  </div>
+
+  <div class="city">Харків, 2026</div>
+  <div class="slide-number">1 / 22</div>
+</section>
+
+<!-- SLIDE 2: GOALS AND TASKS -->
+<section class="slide">
+  <h1 class="slide-title">Мета та завдання курсового проєкту</h1>
+  <div class="goal-box">
+    <b>Мета:</b> проєктування мокапу інформаційної системи для обліку укладених договорів страхування автомобілів.
+  </div>
+  <h2>Завдання:</h2>
+  <ul>
+    <li>проаналізувати предметну область;</li>
+    <li>розглянути програмні продукти-аналоги;</li>
+    <li>визначити основні вимоги до майбутньої системи;</li>
+    <li>розробити модель варіантів використання;</li>
+    <li>описати вхідні та вихідні документи;</li>
+    <li>спроєктувати логічну та фізичну модель бази даних;</li>
+    <li>створити макети інтерфейсу користувача.</li>
+  </ul>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">2 / 22</div>
+</section>
+
+<!-- SLIDE 3: ANALOGUES -->
+<section class="slide">
+  <h1 class="slide-title">Програмні продукти-аналоги</h1>
+  <table class="compact-table">
+    <thead>
+      <tr>
+        <th style="width:18%">Продукт</th>
+        <th style="width:13%">Розробник</th>
+        <th style="width:13%">Платформа</th>
+        <th style="width:22%">Функціональність</th>
+        <th style="width:17%">Переваги</th>
+        <th style="width:17%">Недоліки</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Guidewire PolicyCenter / InsuranceNow</td>
+        <td>Guidewire Software</td>
+        <td>Cloud / on-premise</td>
+        <td>Управління полісами, андеррайтинг, тарифікація, інтеграції</td>
+        <td>Галузевий стандарт, гнучкі налаштування</td>
+        <td>Висока вартість, складність впровадження</td>
+      </tr>
+      <tr>
+        <td>Duck Creek Policy</td>
+        <td>Duck Creek Technologies</td>
+        <td>SaaS</td>
+        <td>Повний цикл управління полісами, моделювання продуктів</td>
+        <td>Швидке виведення продуктів на ринок</td>
+        <td>Орієнтовано на великі компанії</td>
+      </tr>
+      <tr>
+        <td>Majesco Policy for P&C</td>
+        <td>Majesco</td>
+        <td>Cloud</td>
+        <td>Управління життєвим циклом полісів P&C, цифрові сервіси</td>
+        <td>Сучасна архітектура, API-first</td>
+        <td>Складна локалізація, ліцензійні обмеження</td>
+      </tr>
+      <tr>
+        <td>Sapiens PolicyMaster / PolicyPro</td>
+        <td>Sapiens International</td>
+        <td>Cloud / on-premise</td>
+        <td>Управління полісами, аналітика, інтеграції з CRM</td>
+        <td>Широка функціональність</td>
+        <td>Тривалий цикл впровадження</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="goal-box" style="margin-top: 18px; font-size: 15px;">
+    <b>Висновок:</b> більшість аналогів — складні корпоративні рішення. Для навчального проєкту доцільно спроєктувати простіший мокап, орієнтований на базові потреби страхової компанії.
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">3 / 22</div>
+</section>
+
+<!-- SLIDE 4: GLOSSARY -->
+<section class="slide">
+  <h1 class="slide-title">Глосарій проєкту</h1>
+  <div class="two-col">
+    <div class="term"><b>Страхова компанія</b> — суб'єкт, що надає послуги страхування.</div>
+    <div class="term"><b>Клієнт / страхувальник</b> — особа, яка укладає договір страхування.</div>
+    <div class="term"><b>Страхова послуга</b> — конкретний вид страхового покриття.</div>
+    <div class="term"><b>Транспортний засіб</b> — об'єкт страхування (автомобіль).</div>
+    <div class="term"><b>Договір страхування</b> — основний документ системи.</div>
+    <div class="term"><b>Страховий платіж</b> — сума, що сплачується за договором.</div>
+    <div class="term"><b>Статус договору</b> — поточний стан (активний, завершений, скасований).</div>
+    <div class="term"><b>Менеджер страхової компанії</b> — основний користувач системи.</div>
+    <div class="term"><b>Анкета клієнта</b> — вхідний документ із даними клієнта.</div>
+    <div class="term"><b>Дані про транспортний засіб</b> — характеристики авто.</div>
+    <div class="term"><b>Інформація про обрану послугу</b> — параметри страхування.</div>
+    <div class="term"><b>Заява клієнта</b> — підстава для укладення договору.</div>
+    <div class="term"><b>Журнал менеджера</b> — реєстр укладених договорів.</div>
+    <div class="term"><b>Звіт про сформовані договори</b> — вихідний документ.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">4 / 22</div>
+</section>
+
+<!-- SLIDE 5: INPUT/OUTPUT DOCUMENTS -->
+<section class="slide">
+  <h1 class="slide-title">Вхідні та вихідні документи</h1>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:8%">Код</th>
+        <th style="width:50%">Назва документа</th>
+        <th style="width:15%">Тип</th>
+        <th style="width:27%">Форма</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Д01</td><td>Анкета клієнта</td><td>Вхідний</td><td>Електронний / паперовий</td></tr>
+      <tr><td>Д02</td><td>Дані про транспортний засіб</td><td>Вхідний</td><td>Електронний / паперовий</td></tr>
+      <tr><td>Д03</td><td>Довідник страхових послуг</td><td>Вхідний</td><td>Електронний</td></tr>
+      <tr><td>Д04</td><td>Заява клієнта на оформлення договору страхування</td><td>Вхідний</td><td>Електронний / паперовий</td></tr>
+      <tr><td>Д05</td><td>Договір страхування автомобіля</td><td>Вихідний</td><td>Електронний / паперовий</td></tr>
+      <tr><td>Д06</td><td>Журнал договорів страхування</td><td>Вихідний</td><td>Електронний</td></tr>
+      <tr><td>Д07</td><td>Звіт про укладені договори за період</td><td>Вихідний</td><td>Електронний</td></tr>
+      <tr><td>Д08</td><td>Звіт по клієнту</td><td>Вихідний</td><td>Електронний</td></tr>
+      <tr><td>Д09</td><td>Звіт по страховій послузі</td><td>Вихідний</td><td>Електронний</td></tr>
+    </tbody>
+  </table>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">5 / 22</div>
+</section>
+
+<!-- SLIDE 6: USE CASE DIAGRAM -->
+<section class="slide">
+  <h1 class="slide-title">Діаграма варіантів використання</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="Діаграма варіантів використання.png" alt="Діаграма варіантів використання" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Діаграма варіантів використання.png</b>Розмістіть файл зображення поряд із index.html</div>';">
+    </div>
+    <div class="caption">
+      Діаграма відображає взаємодію менеджера страхової компанії з основними функціями майбутньої системи: авторизацією, веденням довідників, формуванням договору страхування, розрахунком платежу, створенням документа договору та формуванням звітів.
+    </div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">6 / 22</div>
+</section>
+
+<!-- SLIDE 7: LOGICAL DB MODEL -->
+<section class="slide">
+  <h1 class="slide-title">Логічна модель бази даних</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="Accounting_of_Concluded_Car_Insurance_Contracts2.jpg" alt="Логічна модель БД" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Accounting_of_Concluded_Car_Insurance_Contracts2.jpg</b>Розмістіть файл зображення поряд із index.html</div>';">
+    </div>
+    <div class="caption">
+      Логічна модель відображає основні сутності предметної області та зв'язки між ними.
+    </div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">7 / 22</div>
+</section>
+
+<!-- SLIDE 8: PHYSICAL DB MODEL -->
+<section class="slide">
+  <h1 class="slide-title">Фізична модель бази даних</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="Accounting_of_Concluded_Car_Insurance_Contracts.jpg" alt="Фізична модель БД" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Accounting_of_Concluded_Car_Insurance_Contracts.jpg</b>Розмістіть файл зображення поряд із index.html</div>';">
+    </div>
+    <div class="caption">
+      Фізична модель деталізує структуру таблиць, атрибути та зв'язки для подальшої можливої реалізації.
+    </div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">8 / 22</div>
+</section>
+
+<!-- SLIDE 9: INTERFACE INTRO -->
+<section class="slide">
+  <h1 class="slide-title">Інтерфейс застосунку</h1>
+  <div class="interface-intro">
+    <p>Інтерфейс користувача є важливою складовою мокапу, оскільки саме через нього менеджер страхової компанії взаємодіє з проєктованою системою обліку договорів страхування автомобілів.</p>
+    <p>Під час проєктування враховано роботу з клієнтами, транспортними засобами, страховими послугами, заявами, договорами, платежами, журналом договорів і звітністю.</p>
+    <p>Макети виконані в єдиному стилі: світлий фон, бічне меню, інформаційні картки, таблиці, фільтри, статуси, графіки та кнопки дій.</p>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">9 / 22</div>
+</section>
+
+<!-- SLIDE 10 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка авторизації користувача</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="10_авторизація.png" alt="Сторінка авторизації" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка авторизації користувача</b>Розмістіть файл-макет поряд із index.html (напр. 10_авторизація.png)</div>';">
+    </div>
+    <div class="caption">Екран входу менеджера в систему з полями логіну, паролю та кнопкою авторизації.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">10 / 22</div>
+</section>
+
+<!-- SLIDE 11 -->
+<section class="slide">
+  <h1 class="slide-title">Головна панель керування системи</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="11_головна.png" alt="Головна панель" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Головна панель керування системи</b>Розмістіть файл-макет поряд із index.html (напр. 11_головна.png)</div>';">
+    </div>
+    <div class="caption">Дашборд із ключовими показниками: кількість договорів, активні клієнти, сума платежів, графіки.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">11 / 22</div>
+</section>
+
+<!-- SLIDE 12 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка управління клієнтами</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="12_клієнти.png" alt="Управління клієнтами" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка управління клієнтами</b>Розмістіть файл-макет поряд із index.html (напр. 12_клієнти.png)</div>';">
+    </div>
+    <div class="caption">Перелік клієнтів із фільтрами, пошуком та можливістю додавання/редагування анкети.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">12 / 22</div>
+</section>
+
+<!-- SLIDE 13 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка управління транспортними засобами</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="13_авто.png" alt="Транспортні засоби" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка управління транспортними засобами</b>Розмістіть файл-макет поряд із index.html (напр. 13_авто.png)</div>';">
+    </div>
+    <div class="caption">Реєстр автомобілів клієнтів із технічними характеристиками та прив'язкою до власника.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">13 / 22</div>
+</section>
+
+<!-- SLIDE 14 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка управління страховими послугами</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="14_послуги.png" alt="Страхові послуги" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка управління страховими послугами</b>Розмістіть файл-макет поряд із index.html (напр. 14_послуги.png)</div>';">
+    </div>
+    <div class="caption">Довідник страхових продуктів із тарифами, умовами та строками покриття.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">14 / 22</div>
+</section>
+
+<!-- SLIDE 15 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка управління заявами</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="15_заяви.png" alt="Управління заявами" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка управління заявами</b>Розмістіть файл-макет поряд із index.html (напр. 15_заяви.png)</div>';">
+    </div>
+    <div class="caption">Список заяв клієнтів зі статусами обробки та можливістю переходу до укладення договору.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">15 / 22</div>
+</section>
+
+<!-- SLIDE 16 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка управління договорами страхування</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="16_договори.png" alt="Договори страхування" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка управління договорами страхування</b>Розмістіть файл-макет поряд із index.html (напр. 16_договори.png)</div>';">
+    </div>
+    <div class="caption">Реєстр укладених договорів із номерами, датами, статусами та сумою страхового покриття.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">16 / 22</div>
+</section>
+
+<!-- SLIDE 17 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка контролю платежів</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="17_платежі.png" alt="Контроль платежів" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка контролю платежів</b>Розмістіть файл-макет поряд із index.html (напр. 17_платежі.png)</div>';">
+    </div>
+    <div class="caption">Облік страхових платежів, контроль термінів сплати та статусів розрахунків за договорами.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">17 / 22</div>
+</section>
+
+<!-- SLIDE 18 -->
+<section class="slide">
+  <h1 class="slide-title">Журнал договорів страхування</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="18_журнал.png" alt="Журнал договорів" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Журнал договорів страхування</b>Розмістіть файл-макет поряд із index.html (напр. 18_журнал.png)</div>';">
+    </div>
+    <div class="caption">Хронологічний журнал усіх операцій за договорами з можливістю фільтрації та експорту.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">18 / 22</div>
+</section>
+
+<!-- SLIDE 19 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка формування звітів</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="19_звіти.png" alt="Формування звітів" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка формування звітів</b>Розмістіть файл-макет поряд із index.html (напр. 19_звіти.png)</div>';">
+    </div>
+    <div class="caption">Формування звітів за період, клієнтами та послугами з графіками й експортом у документ.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">19 / 22</div>
+</section>
+
+<!-- SLIDE 20 -->
+<section class="slide">
+  <h1 class="slide-title">Сторінка налаштувань системи</h1>
+  <div class="image-slide-body">
+    <div class="image-frame">
+      <img src="20_налаштування.png" alt="Налаштування системи" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=&quot;placeholder&quot;><b>Макет: Сторінка налаштувань системи</b>Розмістіть файл-макет поряд із index.html (напр. 20_налаштування.png)</div>';">
+    </div>
+    <div class="caption">Налаштування облікового запису, ролей користувачів та загальних параметрів системи.</div>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">20 / 22</div>
+</section>
+
+<!-- SLIDE 21: CONCLUSIONS -->
+<section class="slide">
+  <h1 class="slide-title">Висновки</h1>
+  <div class="conclusion">
+    <p>У межах курсового проєкту було проаналізовано предметну область обліку договорів страхування автомобілів, розглянуто програмні продукти-аналоги, сформовано глосарій, визначено вхідні та вихідні документи, побудовано модель варіантів використання, логічну та фізичну модель бази даних.</p>
+    <p>Також було створено мокап інтерфейсу майбутньої інформаційної системи, який демонструє основні екрани та сценарії роботи менеджера страхової компанії.</p>
+  </div>
+  <div class="slide-footer">Облік укладених договорів страхування автомобілів</div>
+  <div class="slide-number">21 / 22</div>
+</section>
+
+<!-- SLIDE 22: THANKS -->
+<section class="slide final-slide">
+  <div class="thanks">Дякую за увагу!</div>
+  <div class="deco"></div>
+  <div class="sub">Готові відповісти на ваші запитання</div>
+  <div class="slide-number">22 / 22</div>
+</section>
+
+</body>
+</html>
